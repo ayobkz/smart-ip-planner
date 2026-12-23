@@ -1,63 +1,63 @@
 # Smart IP Planner
 
-**English** · [Русский](README.ru.md) · [Open in Streamlit](https://smart-ip-planner.streamlit.app/)
+[Открыть в Streamlit](https://smart-ip-planner.streamlit.app/)
 
-Plan IPv4 subnets from device counts and growth reserves. This educational app sizes each VLAN, maps free ranges and checks which departments will outgrow their current blocks.
+Учебное приложение для планирования подсетей IPv4. По числу устройств и резерву на рост оно подбирает маску для каждого VLAN, показывает свободные блоки и проверяет, хватит ли адресов при расширении сети.
 
-[Subnet allocation](smart_ip_planner/core/allocator.py) · [Diagnostics](smart_ip_planner/core/diagnostics.py) · [Tests](smart_ip_planner/tests/test_acceptance.py)
+[Расчёт подсетей](smart_ip_planner/core/allocator.py) · [Диагностика](smart_ip_planner/core/diagnostics.py) · [Тесты](smart_ip_planner/tests/test_acceptance.py)
 
-## Try it
+## Как повторить
 
-Load **Шағын кеңсе** (small office). Keep `192.168.1.0/24`, VLSM and the 20% reserve. Calculate the plan for 40, 20, 10, 5 and 8 devices. Open network analytics to compare the two allocation methods. The interface supports Kazakh and Russian.
+Загрузите демопроект **Шағын кеңсе** («Малый офис»). Оставьте `192.168.1.0/24`, VLSM и резерв 20%. Нажмите **Рассчитать** для пяти подразделений с 40, 20, 10, 5 и 8 устройствами. Откройте «Аналитику сети». Интерфейс доступен на казахском и русском.
 
-## Examples
+## Примеры
 
-### Where the free space is
+### Где остались свободные адреса
 
-VLSM sizes each subnet separately. The [five VLANs](assets/screenshots/subnets.jpg) occupy **144 of 256 addresses**. The three grey blocks hold 112 free addresses. The largest is `192.168.1.192/26`.
+VLSM подбирает размер каждой подсети отдельно. [Пять VLAN](assets/screenshots/subnets.jpg) заняли **144 из 256 адресов**. Серым отмечены три свободных блока на 112 адресов. Самый крупный из них — `192.168.1.192/26`.
 
-![Address map with five allocated subnets and three free ranges](assets/screenshots/address-map.jpg)
+![Карта пяти выделенных и трёх свободных диапазонов](assets/screenshots/address-map.jpg)
 
-### Variable vs. fixed subnet masks
+### Переменная или фиксированная маска
 
-FLSM gives each department a /26. Five equal blocks need **320 addresses**, so the /24 produced a partial plan. Recalculating with `192.168.0.0/23` fit all five. VLSM used 176 fewer addresses in this example.
+При FLSM каждое подразделение получает /26. На пять одинаковых блоков требуется **320 адресов**. В /24 поместилась только часть плана, в `192.168.0.0/23` — все пять подсетей. В этом примере VLSM сэкономил 176 адресов.
 
-![Charts showing device counts and 144 versus 320 allocated addresses](assets/screenshots/vlsm-vs-flsm.jpg)
+![Сравнение числа устройств, ёмкости и расхода адресов при VLSM и FLSM](assets/screenshots/vlsm-vs-flsm.jpg)
 
-### What changes at +50%
+### Что изменится при росте на 50%
 
-Set the same growth rate for every department. IT grows from 40 to 60 devices and fits its capacity of 61. Administration needs 30 addresses with 29 available. Accounting needs 15 with 13 available. That leaves a **three-address shortfall across two existing subnets**.
+Задайте одинаковый рост для всех. В IT станет 60 устройств при ёмкости 61. Администрации понадобится 30 адресов при доступных 29, бухгалтерии — 15 при доступных 13. Итого **в двух текущих подсетях не хватает трёх адресов**.
 
-![Growth simulation showing two departments that need larger blocks](assets/screenshots/growth.jpg)
+![Расчёт роста на 50% с двумя подразделениями, которым нужно расширение](assets/screenshots/growth.jpg)
 
-### Checking an undersized network
+### Как проверить границы сети
 
-The [original /24 passed two checks](assets/screenshots/validation.jpg). In manual diagnostics, keep the subnets and change only the base to `192.168.1.0/25`. The final /28 falls outside it (NET-003) and the pool is **16 addresses short** (NET-005).
+[Исходный /24 прошёл две проверки](assets/screenshots/validation.jpg). В ручной диагностике оставьте подсети и измените только базу на `192.168.1.0/25`. Последняя подсеть /28 выходит за границы (NET-003), а всему пулу **не хватает 16 адресов** (NET-005).
 
-![Manual checks identifying a subnet outside the pool and insufficient address space](assets/screenshots/insufficient-pool.jpg)
+![Результаты ручной проверки границ подсети и размера пула](assets/screenshots/insufficient-pool.jpg)
 
-## Limitations
+## Ограничения
 
-Growth is a user-defined scenario. The simulator uses arithmetic without a predictive model. Diagnostics check the supplied plan only. The app does not scan a live network or configure equipment.
+Процент роста задаёт пользователь. Приложение рассчитывает сценарий без машинного обучения. Диагностика проверяет введённый план. Программа не сканирует действующую сеть и не настраивает оборудование.
 
-## Technology
+## Технологии
 
-| Technology | Role |
+| Технологии | Назначение |
 | --- | --- |
-| Python · ipaddress | Size IPv4 subnets, check CIDR boundaries and simulate growth. |
-| Streamlit · pandas | Edit departments and VLANs, review the plan and run checks. |
-| Plotly | Map address ranges and compare capacity across methods. |
-| SQLite · openpyxl | Store project records and generate Excel workbooks. |
+| Python · ipaddress | Расчёт подсетей IPv4, проверка границ CIDR и моделирование роста. |
+| Streamlit · pandas | Редактирование подразделений и VLAN, просмотр плана и диагностика. |
+| Plotly | Карта диапазонов и сравнение ёмкости подсетей. |
+| SQLite · openpyxl | Хранение проектов и формирование Excel-файлов. |
 
-## Run and deploy
+## Запуск и развёртывание
 
-Use Python 3.12 in a virtual environment. From the repository root run
+В виртуальном окружении с Python 3.12 выполните из корня репозитория
 
 ```bash
 python -m pip install -r smart_ip_planner/requirements.txt
 python -m streamlit run smart_ip_planner/streamlit_app.py
 ```
 
-For [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), choose `ayobkz/smart-ip-planner`, branch `main`, and main file `smart_ip_planner/streamlit_app.py`. **No secrets are required.** The optional environment variable `SMART_IP_PLANNER_DB` sets the SQLite file path.
+В [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) выберите `ayobkz/smart-ip-planner`, ветку `main` и файл `smart_ip_planner/streamlit_app.py`. **Секреты не нужны.** При необходимости переменная окружения `SMART_IP_PLANNER_DB` задаёт путь к файлу SQLite.
 
-Use synthetic data in the public demo. Saved projects share a local database and may disappear when the instance restarts. Export JSON to keep a copy. See the [application guide](smart_ip_planner/README.md) for tests, project files and export formats.
+Для публичной демонстрации используйте вымышленные данные. База проектов общая для пользователей экземпляра и может очиститься при перезапуске. Чтобы сохранить копию, экспортируйте JSON. В [руководстве](smart_ip_planner/README.md) описаны тесты, структура проекта и форматы экспорта.
